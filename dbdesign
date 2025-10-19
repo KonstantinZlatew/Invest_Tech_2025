@@ -1,0 +1,101 @@
+-- Users table
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    dob DATE,
+    gender VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Symptoms table
+CREATE TABLE symptoms (
+    symptom_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    description TEXT,
+    body_area VARCHAR(50),
+    duration VARCHAR(50),
+    severity INT,
+    attachment_path VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- Preset symptoms table
+CREATE TABLE preset_symptoms (
+    preset_symptom_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) UNIQUE
+);
+
+-- Many-to-many table linking users and preset symptoms
+CREATE TABLE user_preset_symptoms (
+    user_id INT,
+    preset_symptom_id INT,
+    PRIMARY KEY (user_id, preset_symptom_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (preset_symptom_id) REFERENCES preset_symptoms(preset_symptom_id) ON DELETE CASCADE
+);
+
+-- Medical history table
+CREATE TABLE medical_history (
+    history_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    chronic_conditions TEXT,
+    current_medications TEXT,
+    allergies TEXT,
+    surgeries TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- Contact & Emergency table
+CREATE TABLE contact_emergency (
+    contact_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    phone VARCHAR(20),
+    emergency_contact VARCHAR(100),
+    location VARCHAR(100),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- Consent table
+CREATE TABLE consent (
+    consent_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    store_data BOOLEAN DEFAULT FALSE,
+    share_with_doctor BOOLEAN DEFAULT FALSE,
+    anonymized_use BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- Appointments table
+CREATE TABLE appointments (
+    appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    specialty VARCHAR(50),
+    appointment_date DATE,
+    appointment_time TIME,
+    appointment_type VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- Feedback table
+CREATE TABLE feedback (
+    feedback_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    rating INT,
+    comments TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- Analysis results table
+CREATE TABLE analysis_results (
+    result_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    summary TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
