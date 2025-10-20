@@ -2,7 +2,8 @@
 require 'includes/dbconn.php';
 $email = $_GET['email'] ?? '';
 if(!$email){ header('Location: login.php'); exit; }
-// Ensure this email belongs to a doctor user or matches doctors table
+
+// Verify doctor
 $u = mysqli_prepare($connection,'SELECT user_id, role, name FROM users WHERE email=?');
 mysqli_stmt_bind_param($u,'s',$email);
 mysqli_stmt_execute($u);
@@ -13,12 +14,12 @@ mysqli_stmt_free_result($u);
 mysqli_stmt_close($u);
 if(!$user_id || $role!=='doctor'){ header('Location: login.php'); exit; }
 
-// Fetch doctor row if exists
-$d = mysqli_prepare($connection,'SELECT doctor_id,name,phone,gender,specialization,medical_license_number,years_experience,medical_center,city,country,availability_status,consultation_type,bio FROM doctors WHERE email=?');
+// Fetch doctor data
+$d = mysqli_prepare($connection,'SELECT doctor_id,name,phone,gender,specialization,medical_license_number,years_experience,medical_center,city,country,availability_status,consultation_type,bio,profile_image FROM doctors WHERE email=?');
 mysqli_stmt_bind_param($d,'s',$email);
 mysqli_stmt_execute($d);
 mysqli_stmt_store_result($d);
-mysqli_stmt_bind_result($d,$doctor_id,$dname,$dphone,$dgender,$dspec,$dlic,$dexp,$dcenter,$dcity,$dcountry,$dstatus,$dctype,$dbio);
+mysqli_stmt_bind_result($d,$doctor_id,$dname,$dphone,$dgender,$dspec,$dlic,$dexp,$dcenter,$dcity,$dcountry,$dstatus,$dctype,$dbio,$dprofile_image);
 mysqli_stmt_fetch($d);
 mysqli_stmt_free_result($d);
 mysqli_stmt_close($d);
@@ -37,26 +38,56 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $ctype = $_POST['consultation_type'] ?? 'both';
   $bio = $_POST['bio'] ?? '';
 
+  // --- IMAGE UPLOAD HANDLING ---
+  if (isset($_FILES['doctor_image']) && $_FILES['doctor_image']['error'] === UPLOAD_ERR_OK) {
+    $tmp = $_FILES['doctor_image']['tmp_name'];
+    $nameFile = basename($_FILES['doctor_image']['name']);
+    $ext = strtolower(pathinfo($nameFile, PATHINFO_EXTENSION));
+    $allowed = ['jpg','jpeg','png','gif','webp'];
+    if (in_array($ext, $allowed)) {
+        $upload_dir = __DIR__ . '/uploads';
+        if(!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
+        $new_name = uniqid('doctor_', true) . '.' . $ext;
+        $upload_path = $upload_dir . '/' . $new_name;
+        move_uploaded_file($tmp, $upload_path);
+        // Store relative path
+        $new_profile_image = 'uploads/' . $new_name;
+
+        // Delete old image if exists
+        if (!empty($profile_image) && file_exists(__DIR__ . '/' . $profile_image)) {
+            @unlink(__DIR__ . '/' . $profile_image);
+        }
+
+        // Update variable for DB
+        $profile_image = $new_profile_image;
+    }
+}
+  // --- END UPLOAD ---
+  if (empty($profile_image)) {
+    $profile_image = $dprofile_image ?? null;
+  }
   if($doctor_id){
-    $up = mysqli_prepare($connection,'UPDATE doctors SET name=?, phone=?, gender=?, specialization=?, medical_license_number=?, years_experience=?, medical_center=?, city=?, country=?, availability_status=?, consultation_type=?, bio=? WHERE doctor_id=?');
-    mysqli_stmt_bind_param($up,'sssssissssssi',$name,$phone,$gender,$spec,$lic,$exp,$center,$city,$country,$status,$ctype,$bio,$doctor_id);
+    $up = mysqli_prepare($connection,'UPDATE doctors SET name=?, phone=?, gender=?, specialization=?, medical_license_number=?, years_experience=?, medical_center=?, city=?, country=?, availability_status=?, consultation_type=?, bio=?, profile_image=? WHERE doctor_id=?');
+    mysqli_stmt_bind_param($up, 'sssssisssssssi',
+      $name, $phone, $gender, $spec, $lic, $exp,
+      $center, $city, $country, $status, $ctype,
+      $bio, $profile_image, $doctor_id);
     mysqli_stmt_execute($up);
     mysqli_stmt_close($up);
   } else {
-    $ins = mysqli_prepare($connection,'INSERT INTO doctors (name,email,phone,gender,specialization,medical_license_number,years_experience,medical_center,city,country,availability_status,consultation_type,bio) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
-    mysqli_stmt_bind_param($ins,'ssssssissssss',$name,$email,$phone,$gender,$spec,$lic,$exp,$center,$city,$country,$status,$ctype,$bio);
+    $ins = mysqli_prepare($connection,'INSERT INTO doctors (name,email,phone,gender,specialization,medical_license_number,years_experience,medical_center,city,country,availability_status,consultation_type,bio,profile_image) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    mysqli_stmt_bind_param($ins,'ssssssisssssss',$name,$email,$phone,$gender,$spec,$lic,$exp,$center,$city,$country,$status,$ctype,$bio,$profile_image);
     mysqli_stmt_execute($ins);
     $doctor_id = mysqli_insert_id($connection);
     mysqli_stmt_close($ins);
   }
 
-  // Save availability Mon..Sun (1..7)
+  // Save availability
   for($day=1;$day<=7;$day++){
     $avail = isset($_POST['day_'.$day.'_available']) ? 1 : 0;
     $start = $avail ? ($_POST['day_'.$day.'_start'] ?? null) : null;
     $end = $avail ? ($_POST['day_'.$day.'_end'] ?? null) : null;
     if($avail && $start && $end && $start >= $end){ $end = $start; }
-    // Upsert
     $av = mysqli_prepare($connection,'INSERT INTO doctor_availability (doctor_id, day_of_week, is_available, start_time, end_time) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE is_available=VALUES(is_available), start_time=VALUES(start_time), end_time=VALUES(end_time)');
     mysqli_stmt_bind_param($av,'iiiss',$doctor_id,$day,$avail,$start,$end);
     mysqli_stmt_execute($av);
@@ -81,7 +112,7 @@ if($doctor_id){
   mysqli_stmt_free_result($q);
   mysqli_stmt_close($q);
 }
-$saved = isset($_GET['saved']) ? true : false;
+$saved = isset($_GET['saved']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -90,13 +121,15 @@ $saved = isset($_GET['saved']) ? true : false;
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Doctor Profile</title>
   <link rel="stylesheet" href="master.css">
+  <script src="main.js"></script>
 </head>
 <body>
   <?php include 'includes/navbar.php'; ?>
   <main class="container card">
     <h2>Doctor Profile</h2>
     <?php if($saved): ?><div class="signup-error" style="background:#e7fff0;color:#157347;border:1px solid #b5efc4">Saved successfully.</div><?php endif; ?>
-    <form method="POST" id="doctorForm">
+
+    <form method="POST" id="doctorForm" enctype="multipart/form-data">
       <div class="row">
         <div class="col">
           <label>Name</label>
@@ -122,6 +155,22 @@ $saved = isset($_GET['saved']) ? true : false;
           <input type="text" name="specialization" value="<?php echo htmlspecialchars($dspec ?? ''); ?>" />
         </div>
       </div>
+
+      <!-- Doctor Image Upload -->
+      <div class="row">
+        <div class="col">
+          <label>Profile Image</label>
+          <input type="file" name="doctor_image" accept="image/*" />
+          <?php 
+            $current_image = $dprofile_image ?? $profile_image ?? '';
+            if (!empty($current_image)): ?>
+              <div style="margin-top:10px;">
+                <img src="<?php echo htmlspecialchars($current_image); ?>" alt="Doctor Image" class="doctor-photo">
+              </div>
+          <?php endif; ?>
+        </div>
+      </div>
+
       <div class="row">
         <div class="col">
           <label>Medical License Number</label>
@@ -155,6 +204,7 @@ $saved = isset($_GET['saved']) ? true : false;
           </select>
         </div>
       </div>
+
       <div class="row">
         <div class="col">
           <label>Consultation Type</label>
@@ -188,14 +238,5 @@ $saved = isset($_GET['saved']) ? true : false;
       <button type="submit" class="btn">Save</button>
     </form>
   </main>
-  <script>
-    document.querySelectorAll('.doctor-day').forEach(function(row){
-      const chk = row.querySelector('.day-available');
-      const start = row.querySelector('.day-start');
-      const end = row.querySelector('.day-end');
-      function sync(){ if(chk.checked){ start.disabled=false; end.disabled=false; } else { start.value=''; end.value=''; start.disabled=true; end.disabled=true; } }
-      chk.addEventListener('change', sync); sync();
-    });
-  </script>
 </body>
 </html>
