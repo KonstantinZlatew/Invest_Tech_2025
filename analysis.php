@@ -1,3 +1,8 @@
+<?php
+
+require 'includes/dbconn.php';
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,10 +11,9 @@
     <title>Analysis</title>
     <link rel="stylesheet" href="master.css">
     <script src="main.js"></script>
-
 </head>
 <body>
-    <?php include 'navbar.php'; ?>
+    <?php include 'includes/navbar.php'; ?>
     <main class="container card">
         <section class="form-step" data-step="6">
             <h2>6. Analysis Result (Preview)</h2>
@@ -22,6 +26,6 @@
             </div>
         </section>
     </main>
-    <?php include 'navbuttons.php'; ?>
+    <?php include 'includes/navbuttons.php'; ?>
 </body>
 </html>

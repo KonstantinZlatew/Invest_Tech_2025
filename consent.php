@@ -1,3 +1,8 @@
+<?php
+
+require 'includes/dbconn.php';
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +14,7 @@
 
 </head>
 <body>
-    <?php include 'navbar.php'; ?>
+    <?php include 'includes/navbar.php'; ?>
     <main class="container card">
         <section class="form-step" data-step="5">
             <h2>5. Consent & Privacy</h2>
@@ -26,6 +31,6 @@
             </form>
         </section>
     </main>
-    <?php include 'navbuttons.php'; ?>
+    <?php include 'includes/navbuttons.php'; ?>
 </body>
 </html>
