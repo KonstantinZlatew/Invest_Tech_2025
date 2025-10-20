@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $err = 'Incorrect password.';
             } else {
                 if($role === 'doctor') {
-                    header('Location: doctor_dashboard.php?email='.urlencode($email)); exit;
+                    header('Location: doctor_profile.php?email='.urlencode($email)); exit;
                 } else {
                     header('Location: symptoms.php?email='.urlencode($email)); exit;
                 }

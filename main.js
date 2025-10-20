@@ -50,6 +50,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(pageForm && prevBtn){
     prevBtn.onclick = ()=> { const nav=ensureNavInput(pageForm); nav.value='prev'; serializeBodyAreas(); pageForm.submit(); };
   }
+  if(pageForm && submitBtn){
+    submitBtn.onclick = ()=> { const nav=ensureNavInput(pageForm); nav.value='next'; serializeBodyAreas(); pageForm.submit(); };
+  }
 
   // Also handle native submits (e.g., pressing Enter)
   if(pageForm){
@@ -107,4 +110,19 @@ document.addEventListener('DOMContentLoaded', function(){
       if(input){ input.type = input.type==='password' ? 'text' : 'password'; }
     });
   });
+});
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('[data-open]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const id = btn.getAttribute('data-open');
+      const m = document.getElementById(id); if(m) m.classList.add('active');
+    })
+  })
+  document.querySelectorAll('[data-close]').forEach(btn=>{
+    btn.addEventListener('click',()=>{ btn.closest('.modal')?.classList.remove('active'); })
+  })
+  document.querySelectorAll('.modal').forEach(m=>{
+    m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('active'); })
+  })
 });

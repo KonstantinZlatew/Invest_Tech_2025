@@ -459,3 +459,23 @@ input:valid { border-color: #cef7d6; background: #fbfffc; }
 }
 .signup-btn:focus, .signup-btn:hover, .login-btn:focus, .login-btn:hover {background:#7c4dff;color:#fff;}
 .signup-link, .login-link {margin-top:13px;color:#7c4dff;font-size:13px;text-align:center;}
+
+.doctor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.doctor-card{border:1px solid #e9ddff;border-radius:12px;background:#fbf8ff;padding:14px;box-shadow:0 6px 18px rgba(124,77,255,0.05)}
+.doctor-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.doctor-name{font-weight:700;color:#6a34a0}
+.badge{padding:3px 8px;border-radius:999px;font-size:12px}
+.badge.available{background:#e9fff3;color:#137a4b;border:1px solid #bff0d5}
+.badge.unavailable{background:#fff2f2;color:#b02a37;border:1px solid #ffd1d1}
+.doctor-spec{font-size:13px;color:#555}
+.doctor-loc{font-size:12px;color:#777;margin-top:2px}
+.doctor-actions{margin-top:8px}
+.btn.small{padding:6px 10px;font-size:13px;max-width:none;width:auto;display:inline-block}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:100}
+.modal.active{display:flex}
+.modal-card{background:#fff;border-radius:12px;max-width:640px;width:92%;padding:16px;border:1px solid #eee;box-shadow:0 16px 36px rgba(0,0,0,0.18)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.modal-title{font-weight:700;color:#6a34a0}
+.modal-close{cursor:pointer;background:#f3e8fd;border:1px solid #dfc7fd;border-radius:6px;padding:6px 9px;color:#6a34a0}

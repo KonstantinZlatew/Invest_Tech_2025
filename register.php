@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mysqli_stmt_bind_param($stmt, 'ssssss', $name, $email, $password_hash, $dob, $gender, $role);
             if(mysqli_stmt_execute($stmt)) {
                 if($role==='doctor') {
-                    header('Location: doctor_dashboard.php?email='.urlencode($email));
+                    header('Location: doctor_profile.php?email='.urlencode($email));
                     exit;
                 } else {
                     header('Location: symptoms.php?email='.urlencode($email));
