@@ -1,0 +1,407 @@
+/* --- Top NavBar Styles --- */
+.top-navbar {
+    width: 100%;
+    position: sticky;
+    top: 0;
+    left: 0;
+    background: #ede7f6;
+    color: #5f338d;
+    box-shadow: 0 2px 8px rgba(93, 67, 189, 0.05);
+    padding: 0 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    min-height: 58px;
+}
+.top-navbar .logo {
+    font-weight: 600;
+    font-size: 1.2rem;
+    padding: 0 26px;
+    color: #6a34a0;
+    letter-spacing: 0.5px;
+}
+.top-navbar nav {
+    display: flex;
+    gap: 1rem;
+    margin-left: auto;
+    padding-right: 26px;
+}
+.top-navbar nav a {
+    color: #7c4dff;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1rem;
+    transition: color 0.18s;
+    padding: 5px 12px;
+    border-radius: 6px;
+    position: relative;
+}
+.top-navbar nav a.active,
+.top-navbar nav a:hover {
+    background: #f3e8fd;
+    color: #5f338d;
+}
+
+/* Accent & Primary colors update */
+:root {
+    --accent: #b388ff;  /* Light purple accent */
+    --nav-bg: #ede7f6;
+    --nav-text: #6a34a0;
+}
+/* Update .btn to match new palette */
+.btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    box-shadow: 0 2px 8px rgba(179,136,255,0.06);
+    transition: background 0.18s, box-shadow 0.18s, transform 0.17s;
+}
+.btn:focus, .btn:hover {
+    background: #7c4dff;
+    transform: translateY(-2px) scale(1.045);
+    box-shadow: 0 3px 14px rgba(124,77,255,0.08);
+    outline: none;
+}
+.btn.ghost {
+    background: #f3e8fd;
+    color: var(--nav-text);
+    border: 1px solid #d1a9ff;
+}
+.btn.ghost:hover, .btn.ghost:focus {
+    background: #e1bee7;
+}
+/* Add subtle transition to interactive chips and stars */
+.symptom-chip, .star {
+    transition: background 0.15s, color 0.15s, border 0.15s, transform 0.13s;
+}
+.symptom-chip:hover, .star:hover {
+    box-shadow: 0 2px 8px #ede7f6;
+    background: #ede7f6;
+    cursor: pointer;
+    transform: scale(1.055);
+}
+
+:root {
+    --bg: #f7f8fb;
+    --card: #fff;
+    --accent: #0b74de;
+    --danger: #d9534f;
+}
+
+body {
+font-family: Inter, Arial, sans-serif;
+background: var(--bg);
+margin: 0;
+padding: 24px;
+color: #111;
+}
+
+.container {
+max-width: 980px;
+margin: 0 auto;
+}
+
+h1 {
+font-size: 20px;
+margin: 0 0 12px;
+}
+
+.card {
+background: var(--card);
+border-radius: 10px;
+padding: 18px;
+box-shadow: 0 6px 18px rgba(23, 32, 50, 0.06);
+margin-bottom: 16px;
+}
+
+.row {
+display: flex;
+gap: 12px;
+}
+
+.col {
+flex: 1;
+}
+
+label {
+display: block;
+font-size: 13px;
+margin-bottom: 6px;
+}
+
+input[type=text],
+input[type=email],
+input[type=date],
+input[type=number],
+input[type=time],
+select,
+textarea {
+width: 100%;
+padding: 8px;
+border-radius: 6px;
+border: 1px solid #d7dbe6;
+font-size: 14px;
+}
+
+textarea {
+min-height: 90px;
+resize: vertical;
+}
+
+.small {
+font-size: 13px;
+color: #555;
+}
+
+.btn {
+background: var(--accent);
+color: #fff;
+padding: 10px 14px;
+border-radius: 8px;
+border: 0;
+cursor: pointer;
+}
+
+.btn.ghost {
+background: transparent;
+color: var(--accent);
+border: 1px solid rgba(11, 116, 222, 0.15);
+}
+
+.steps {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+margin-bottom: 12px;
+}
+
+.step {
+padding: 6px 10px;
+border-radius: 999px;
+background: #eef6ff;
+color: #0b74de;
+font-size: 13px;
+}
+
+.hidden {
+display: none;
+}
+
+.flex {
+display: flex;
+gap: 8px;
+align-items: center;
+}
+
+.checkbox-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+gap: 8px;
+}
+
+.symptom-chip {
+padding: 8px;
+border-radius: 8px;
+border: 1px solid #e6e9f0;
+background: #fafbff;
+cursor: pointer;
+text-align: center;
+}
+
+.symptom-chip.active {
+background: #0b74de;
+color: #fff;
+border-color: transparent;
+}
+
+.file-list {
+font-size: 13px;
+margin-top: 8px;
+}
+
+.result-card {
+border-left: 6px solid #0b74de;
+padding: 12px;
+border-radius: 6px;
+background: #fbfdff;
+}
+
+.danger {
+    border-left-color: var(--danger);
+}
+
+.rating {
+    display: flex;
+    gap: 6px;
+}
+
+.star {
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.note {
+    font-size: 13px;
+    color: #666;
+    margin-top: 6px;
+}
+
+footer {
+    font-size: 13px;
+    color: #666;
+    margin-top: 10px;
+    text-align: center;
+}
+
+/* --- Modernized Form Appearance --- */
+.container.card, .form-step {
+    background: #fff;
+    box-shadow: 0 6px 24px 0 rgba(124, 77, 255, 0.07);
+    border-radius: 16px;
+    border: 1.5px solid #f3e8fd;
+    padding: 26px 26px 19px 26px;
+    margin-top: 28px;
+    margin-bottom: 20px;
+}
+
+h1, h2 {
+    font-weight: 700;
+    font-size: 1.4rem;
+    letter-spacing: 0;
+    color: #6a34a0;
+    margin-top: 0;
+    margin-bottom: 22px;
+}
+
+label {
+    color: #7c4dff;
+    font-size: 1.08rem;
+    margin-bottom: 4px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+input, select, textarea {
+    border-radius: 9px;
+    border: 1.5px solid #dfc7fd;
+    box-shadow: none;
+    padding: 13px 14px;
+    margin-bottom: 13px;
+    min-height: 46px;
+    font-size: 1.08rem;
+    transition: border 0.17s, box-shadow 0.16s;
+}
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border: 1.7px solid #b388ff;
+    box-shadow: 0 0 0 2px #ede7f6;
+}
+input:invalid {
+    border-color: #d9534f;
+    background: #fff3f6;
+}
+
+textarea {
+    min-height: 108px;
+    resize: vertical;
+}
+
+/* Custom checkboxes and radio buttons */
+input[type="checkbox"], input[type="radio"] {
+    accent-color: #b388ff;
+    width: 1.1em; height: 1.1em;
+    border-radius: 3px;
+    margin-right: 7px;
+    vertical-align: middle;
+}
+
+/* Add visual separation for .row inside forms */
+.form-step .row {
+    margin-bottom: 13px;
+}
+
+/* Placeholder style modernized */
+input::placeholder, textarea::placeholder {
+    color: #bb97debb;
+    font-style: italic;
+    opacity: 1;
+}
+
+/* Error/success feedback for forms */
+input:invalid { border-color: #d9534f; background: #fff6fa; }
+input:valid { border-color: #cef7d6; background: #fbfffc; }
+
+/* --- Improved Form Spacing and Layout --- */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-bottom: 18px !important;
+    align-items: flex-start;
+}
+.col {
+    flex: 1 1 200px;
+    min-width: 180px;
+    margin-bottom: 0;
+}
+.form-step label {
+    display: block;
+    margin-bottom: 7px;
+    color: #865fc5;
+    font-size: 1.1rem;
+    white-space: normal;
+    font-weight: 600;
+}
+
+.checkbox-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 38px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+.checkbox-grid label {
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+.symptom-chip {
+    font-size: 1.05rem;
+    padding: 13px 28px;
+    margin-bottom: 5px;
+    background: #f6eafe;
+    border: 1.2px solid #d7bdfc;
+}
+.symptom-chip.active {
+    background: #b388ff;
+    color: #fff;
+}
+
+/* Ensure consistent spacing between sections */
+.form-step > * {
+    margin-bottom: 22px;
+}
+.form-step > *:last-child {
+    margin-bottom: 0;
+}
+
+/* Responsive tweaks */
+@media (max-width: 700px) {
+    .row {
+        flex-direction: column;
+        gap: 11px;
+    }
+    .col {
+        min-width: 95%;
+    }
+    .checkbox-grid {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .container.card, .form-step {
+        padding: 13px 6px 12px 6px;
+    }
+}
