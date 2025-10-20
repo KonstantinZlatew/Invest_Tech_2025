@@ -1,20 +1,18 @@
 <?php
 require 'includes/dbconn.php';
-
 $doctor_id = (int)($_GET['doctor_id'] ?? 0);
-$todayDate = date('Y-m-d');
-
-if (!$doctor_id) { echo json_encode([]); exit; }
-
-$stmt = mysqli_prepare($connection, "SELECT hour FROM appointments WHERE doctor_id = ? AND appointment_date = ?");
-mysqli_stmt_bind_param($stmt, "is", $doctor_id, $todayDate);
-mysqli_stmt_execute($stmt);
-mysqli_stmt_bind_result($stmt, $hour);
-
 $booked = [];
-while (mysqli_stmt_fetch($stmt)) {
-    $booked[] = substr($hour, 0, 5);
+
+if($doctor_id){
+    $res = mysqli_prepare($connection, "SELECT appointment_date, hour FROM appointments WHERE doctor_id=?");
+    mysqli_stmt_bind_param($res, "i", $doctor_id);
+    mysqli_stmt_execute($res);
+    mysqli_stmt_bind_result($res, $date, $hour);
+    while(mysqli_stmt_fetch($res)){
+        $booked[] = "$date $hour";
+    }
+    mysqli_stmt_close($res);
 }
-mysqli_stmt_close($stmt);
 
 echo json_encode($booked);
+?>

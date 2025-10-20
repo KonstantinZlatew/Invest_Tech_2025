@@ -18,15 +18,27 @@ date_default_timezone_set('Europe/Sofia');
 $todayNum = (int)date('N'); // 1=Mon ... 7=Sun
 $todayDate = date('Y-m-d');
 $now = date('H:i:s');
+
+// Fetch all appointments for this patient
+$patientAppointments = [];
+$stmt = mysqli_prepare($connection, "SELECT doctor_id, appointment_date, hour FROM appointments WHERE patient_id=?");
+mysqli_stmt_bind_param($stmt, "i", $user_id);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_bind_result($stmt, $appt_doc, $appt_date, $appt_hour);
+while(mysqli_stmt_fetch($stmt)) {
+    $patientAppointments[$appt_doc][] = substr($appt_hour,0,5).' on '.$appt_date;
+}
+mysqli_stmt_close($stmt);
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Available Doctors</title>
-<link rel="stylesheet" href="master.css">
-<script src="main.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Available Doctors</title>
+  <link rel="stylesheet" href="master.css">
+  <script src="main.js"></script>
 </head>
 <body>
 <?php include 'includes/navbar.php'; ?>
@@ -43,17 +55,6 @@ $now = date('H:i:s');
       $online = false;
       $parts = [];
       $schedule_hours = []; // per day
-      $booked_hours = []; // per day
-      
-      // Fetch booked hours for this doctor **today only**
-      $appt_res = mysqli_prepare($connection, "SELECT hour FROM appointments WHERE doctor_id = ? AND appointment_date = ?");
-      mysqli_stmt_bind_param($appt_res, "is", $aid, $todayDate);
-      mysqli_stmt_execute($appt_res);
-      mysqli_stmt_bind_result($appt_res, $appt_hour);
-      while(mysqli_stmt_fetch($appt_res)){
-          $booked_hours[] = substr($appt_hour,0,5); // HH:MM
-      }
-      mysqli_stmt_close($appt_res);
       
       while($av && $r=mysqli_fetch_assoc($av)){
           if($r['is_available']){
@@ -90,7 +91,15 @@ $now = date('H:i:s');
       <div class="doctor-loc">Experience: <?php echo htmlspecialchars($d['years_experience']); ?></div>
       <div class="doctor-actions">
         <button class="btn small" data-open="modal-<?php echo $aid; ?>">View details</button>
+        <div class="my-appointment-badge" id="appt-badge-<?php echo $aid; ?>">
+          <?php 
+            if(!empty($patientAppointments[$aid])) 
+              echo implode(', ', $patientAppointments[$aid]); 
+          ?>
+        </div>
       </div>
+
+
     </div>
 
     <!-- Modal -->
@@ -112,13 +121,27 @@ $now = date('H:i:s');
           <div class="hours-grid">
             <?php foreach($schedule_hours as $day => $hours): ?>
               <div class="day-hours"><strong><?php echo $day; ?>:</strong>
+              <?php 
+                $dayNum = array_search($day, ['','Mon','Tue','Wed','Thu','Fri','Sat','Sun']); 
+                $dayOffset = ($dayNum - $todayNum + 7) % 7;
+                $slotDate = date('Y-m-d', strtotime("+$dayOffset days"));
+
+                // Fetch booked hours for this specific day
+                $booked_hours_day = [];
+                $stmt = mysqli_prepare($connection, "SELECT hour FROM appointments WHERE doctor_id = ? AND appointment_date = ?");
+                mysqli_stmt_bind_param($stmt, "is", $aid, $slotDate);
+                mysqli_stmt_execute($stmt);
+                mysqli_stmt_bind_result($stmt, $appt_hour);
+                while(mysqli_stmt_fetch($stmt)) { $booked_hours_day[] = substr($appt_hour,0,5); }
+                mysqli_stmt_close($stmt);
+              ?>
               <?php foreach($hours as $hour): 
-                  // Only disable hours for **today**
-                  $isBooked = ($day === ['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'][$todayNum]) && in_array($hour, $booked_hours);
+                    $isBooked = in_array($hour, $booked_hours_day);
               ?>
                 <button class="btn small hour-btn <?php echo $isBooked ? 'booked' : ''; ?>" 
                         data-hour="<?php echo $hour; ?>" 
                         data-doctor="<?php echo $aid; ?>"
+                        data-date="<?php echo $slotDate; ?>"
                         <?php echo $isBooked ? 'disabled' : ''; ?> >
                     <?php echo $hour; ?>
                 </button>
