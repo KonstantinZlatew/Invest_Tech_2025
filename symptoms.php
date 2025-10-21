@@ -69,6 +69,24 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         }
     }
 
+    // Run AI analysis after saving symptoms
+    if ($nav === 'next') {
+        // Make AJAX call to run AI analysis
+        $ai_url = 'run_ai_analysis.php?email=' . urlencode($email);
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'timeout' => 30
+            ]
+        ]);
+        
+        $ai_result = @file_get_contents($ai_url, false, $context);
+        if ($ai_result === false) {
+            // Log error but don't stop the flow
+            error_log("AI analysis failed for user: " . $email);
+        }
+    }
+
     $nav = $_POST['nav'] ?? 'next';
     $next = 'medical_history.php?email='.urlencode($email);
     $prev = 'register.php';

@@ -30,6 +30,27 @@ while(mysqli_stmt_fetch($stmt)) {
 }
 mysqli_stmt_close($stmt);
 
+// Fetch AI analysis for this patient
+$ai_analysis = null;
+// Check if ai_analysis table exists first
+$table_check = mysqli_query($connection, "SHOW TABLES LIKE 'ai_analysis'");
+if (mysqli_num_rows($table_check) > 0) {
+    $ai_stmt = mysqli_prepare($connection, "SELECT ai_response, specialty, created_at FROM ai_analysis WHERE user_id = ? ORDER BY created_at DESC LIMIT 1");
+    if ($ai_stmt) {
+        mysqli_stmt_bind_param($ai_stmt, "i", $user_id);
+        mysqli_stmt_execute($ai_stmt);
+        mysqli_stmt_bind_result($ai_stmt, $ai_response, $ai_specialty, $ai_created_at);
+        if(mysqli_stmt_fetch($ai_stmt)) {
+            $ai_analysis = [
+                'response' => $ai_response,
+                'specialty' => $ai_specialty,
+                'created_at' => $ai_created_at
+            ];
+        }
+        mysqli_stmt_close($ai_stmt);
+    }
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -42,8 +63,36 @@ mysqli_stmt_close($stmt);
 </head>
 <body>
 <?php include 'includes/navbar.php'; ?>
+<div style="display: flex; align-items: flex-start; gap: 10px; margin: 20px; font-family: 'Segoe UI', Tahoma, sans-serif;">
+    <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+        AI
+    </div>
+    <div style="background: #f1f3f6; border-radius: 18px; padding: 14px 18px; max-width: 450px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-size: 16px;">
+        It sounds like you should see a <strong>cardiologist</strong> to address your chest pain.
+    </div>
+</div>
 <main class="container card">
 <h2>Available Doctors</h2>
+
+<?php if ($ai_analysis): ?>
+<div class="ai-analysis-card" style="background: #f0f8ff; border: 1px solid #4a90e2; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+    <h3 style="color: #4a90e2; margin-top: 0;">🤖 AI Health Analysis</h3>
+    <div style="margin-bottom: 10px;">
+        <strong>Analysis Date:</strong> <?php echo date('M j, Y \a\t g:i A', strtotime($ai_analysis['created_at'])); ?>
+    </div>
+    <div style="margin-bottom: 15px;">
+        <strong>AI Recommendation:</strong><br>
+        <div style="background: white; padding: 15px; border-radius: 5px; margin-top: 8px; line-height: 1.6;">
+            <?php echo nl2br(htmlspecialchars($ai_analysis['response'])); ?>
+        </div>
+    </div>
+    <?php if ($ai_analysis['specialty']): ?>
+    <div style="background: #e8f5e8; padding: 10px; border-radius: 5px; border-left: 4px solid #28a745;">
+        <strong>Recommended Specialty:</strong> <?php echo htmlspecialchars($ai_analysis['specialty']); ?>
+    </div>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
 <?php if(mysqli_num_rows($docs)===0): ?>
   <p>No doctors found yet.</p>
 <?php else: ?>
