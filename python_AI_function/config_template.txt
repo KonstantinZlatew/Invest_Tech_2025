@@ -1,0 +1,11 @@
+# Environment Variables Template for Invest_Tech_2025
+# Copy these variables to your .env file and fill in your actual values
+# Keep the .env file secure and never commit it to version control
+
+# OpenAI API Configuration
+OPENAI_API_KEY=your_openai_api_key_here
+
+# Astra DB Configuration
+ASTRA_DB_API_ENDPOINT=your_astra_db_api_endpoint_here
+ASTRA_DB_APPLICATION_TOKEN=your_astra_db_application_token_here
+

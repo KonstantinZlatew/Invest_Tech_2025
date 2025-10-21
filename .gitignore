@@ -2,3 +2,6 @@ data/doctors.json
 data/contact_emergency.json
 data/medical_history.json
 data/symptoms.json
+
+# Environment variables
+.env
